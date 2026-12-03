@@ -41,6 +41,32 @@ test.describe('改編號通知', () => {
     });
   }
 
+  test('關閉通知後，搜尋框取得焦點（和沒有通知時一樣）', async ({ app }) => {
+    await app.goto();
+    await notice(app).getByRole('button', { name: '知道了' }).click();
+    await expect(app.page.locator('#song_search')).toBeFocused();
+  });
+
+  // 只擋通知的 key：其他模組（快取等）本來就假設 localStorage 能用，不在這個測試的範圍
+  test('讀寫通知的 localStorage 丟例外時，通知照樣顯示、能關閉，頁面沒有錯誤', async ({ app }) => {
+    await app.page.addInitScript(() => {
+      const { getItem, setItem } = Storage.prototype;
+      Storage.prototype.getItem = function (key) {
+        if (key === 'renumber_notice_seen') throw new Error('blocked');
+        return getItem.call(this, key);
+      };
+      Storage.prototype.setItem = function (key, value) {
+        if (key === 'renumber_notice_seen') throw new Error('blocked');
+        return setItem.call(this, key, value);
+      };
+    });
+    await app.page.goto('/');
+    await expect(notice(app)).toBeVisible();
+    await notice(app).getByRole('button', { name: '知道了' }).click();
+    await expect(notice(app)).toHaveCount(0);
+    expect(app.errors).toEqual([]);
+  });
+
   test('點遮罩（視窗外面）不會關閉', async ({ app }) => {
     await app.goto();
     await expect(notice(app)).toBeVisible();
