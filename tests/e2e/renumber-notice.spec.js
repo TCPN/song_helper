@@ -47,6 +47,13 @@ test.describe('改編號通知', () => {
     await expect(app.page.locator('#song_search')).toBeFocused();
   });
 
+  test('從譜面網址打開，關閉通知後搜尋框不取得焦點（手機不跳出鍵盤）', async ({ app }) => {
+    await app.goto('#song_id=1');
+    await notice(app).getByRole('button', { name: '知道了' }).click();
+    await expect(notice(app)).toHaveCount(0);
+    await expect(app.page.locator('#song_search')).not.toBeFocused();
+  });
+
   // 只擋通知的 key：其他模組（快取等）本來就假設 localStorage 能用，不在這個測試的範圍
   test('讀寫通知的 localStorage 丟例外時，通知照樣顯示、能關閉，頁面沒有錯誤', async ({ app }) => {
     await app.page.addInitScript(() => {

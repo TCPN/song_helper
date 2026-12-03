@@ -1,6 +1,7 @@
 // 歌曲改編號的通知：試算表裡的 901–1019 改成 501–619，畫面上寫成「900 以上 → 500-620」：
 // 沒看過就在開網站時跳出（不管從哪個網址打開），按「知道了」、✕ 或 Esc 關閉，
 // 關閉後在 localStorage 記住看過了，之後不再顯示。點遮罩不會關閉。
+import { focus_search_on_list } from './list.js';
 export const RENUMBER_NOTICE_KEY = 'renumber_notice_seen';
 
 function has_seen() {
@@ -40,9 +41,9 @@ export function setup_renumber_notice() {
     window.removeEventListener('keydown', stop_escape, true);
     mark_seen();
     dialog.remove();
-    // 通知開著時後面是 inert，搜尋框的 autofocus 沒效；關掉後焦點沒落在別處就交給搜尋框
+    // 通知開著時後面是 inert，打開時給搜尋框的焦點沒效；關掉後焦點沒落在別處，且是列表畫面，就交給搜尋框
     if(!document.activeElement || document.activeElement == document.body)
-      document.querySelector('#song_search')?.focus();
+      focus_search_on_list();
   });
   // 焦點放在視窗本身（tabindex=-1），不會一打開就在按鈕上畫出焦點框；Esc 一樣有效
   dialog.showModal();

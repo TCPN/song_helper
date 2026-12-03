@@ -138,7 +138,7 @@ test.describe('分頁顯示', () => {
   test('鍵盤換頁：→／PageDown 下一頁，←／PageUp 上一頁；焦點在工具列上時不換頁', async ({ app }) => {
     await app.goto('#song_id=1');
     const pages = await page_count(app);
-    // 焦點留在譜面後面的搜尋框（autofocus）也能換頁
+    // 焦點不在工具列上（用連結打開時焦點在 body）就能換頁
     await app.page.keyboard.press('ArrowRight');
     await expect(indicator(app)).toHaveText(`2 / ${pages}`);
     await app.page.keyboard.press('PageDown');

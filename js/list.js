@@ -5,6 +5,7 @@ import { make_song_finder, match_song, song_lyric_search_index, sort_by_rank, un
 import { setup_dropdown } from './dom.js';
 import { show_song_info } from './popups.js';
 import { has_slide_lyrics } from './slide-lyrics.js';
+import { parse_params } from './hash.js';
 
 export function getSongData(song_id){
   return state.songs.find(x=>(x.id==song_id));
@@ -319,10 +320,21 @@ function setup_search_scope() {
 }
 
 // 註冊搜尋框與列表的事件
+// 搜尋框只在列表畫面時自動取得焦點：網址指定了歌（從外部連結直接開歌）或譜面／歌詞開著時不給，
+// 不然手機會跳出鍵盤蓋住譜面。回到列表時也不會自動給（和以前的 autofocus 一樣只在打開時）
+export function focus_search_on_list() {
+  if(parse_params(location.hash.slice(1))['song_id'] != null)
+    return;
+  if(document.querySelector('#score_popup_container').classList.contains('open'))
+    return;
+  document.querySelector('#song_search').focus();
+}
+
 export function setup_list() {
   // 視窗變窄時表格可能跟著變窄
   window.addEventListener('resize', update_lyric_match_width);
   setup_search_scope();
   document.querySelector('#song_search').addEventListener('input', function(){ filter_song(this.value); });
   document.querySelector('#song_list tbody').addEventListener('click', song_list_onclick);
+  focus_search_on_list();
 }
