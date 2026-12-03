@@ -1639,3 +1639,93 @@ table#song_list .lyric_match > span {
 	overflow: hidden;
 	text-overflow: ellipsis;
 }
+
+/* 歌曲改編號的通知（js/renumber-notice.js）：用 <dialog> 的 showModal，遮罩是 ::backdrop */
+#renumber-notice {
+	box-sizing: border-box;
+	width: 22em;
+	max-width: calc(100vw - 32px);
+	padding: 0;
+	border: none;
+	border-radius: 0.5em;
+	background: #eee;
+	color: #000;
+	box-shadow: 0 4px 8px #0007;
+	overflow: hidden;
+	font-size: 16px;
+}
+
+#renumber-notice:focus {
+	outline: none;
+}
+
+#renumber-notice::backdrop {
+	background: #0007;
+}
+
+#renumber-notice .notice-title {
+	position: relative;
+	height: 2.75em;
+	line-height: 2.75em;
+	padding: 0 2.75em 0 1em;
+	background: #0002;
+	font-weight: bold;
+}
+
+/* ✕ 是貼齊右上角的正方形（和標題列一樣高），圖示在正中間，離右邊和上面一樣遠，整塊都能點 */
+#renumber-notice .notice-close {
+	position: absolute;
+	top: 0;
+	right: 0;
+	width: 2.75em;
+	height: 2.75em;
+	padding: 0;
+	border: none;
+	background: none;
+	font-size: inherit;
+	line-height: 0;
+	color: #333;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+}
+
+#renumber-notice .notice-close svg {
+	width: 18px;
+	height: 18px;
+}
+
+#renumber-notice .notice-close:hover {
+	background: #0002;
+}
+
+#renumber-notice .notice-content {
+	padding: 1em;
+	line-height: 1.6;
+}
+
+#renumber-notice .nowrap {
+	white-space: nowrap;
+}
+
+#renumber-notice .notice-actions {
+	display: flex;
+	justify-content: flex-end;
+	padding: 0 1em 1em;
+}
+
+#renumber-notice .notice-ok {
+	height: 2.2em;
+	padding: 0 1.4em;
+	border: none;
+	border-radius: 0.3em;
+	background: #333;
+	color: #fff;
+	font: inherit;
+	cursor: pointer;
+}
+
+#renumber-notice .notice-ok:hover {
+	background: #555;
+}

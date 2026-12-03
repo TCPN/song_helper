@@ -13,6 +13,7 @@ import { setup_layout_panel } from './layout-panel.js';
 import { setup_toolbar_layout } from './toolbar.js';
 import { setup_lyrics_view } from './lyrics-view.js';
 import { save_scroll, restore_scroll } from './dom.js';
+import { setup_renumber_notice } from './renumber-notice.js';
 
 state.originalTitle = document.title;
 
@@ -26,6 +27,7 @@ setup_layout_panel({ rerender: redraw_score });
 setup_toolbar_layout();
 setup_popups();
 setup_lyrics_view();
+setup_renumber_notice();
 window.addEventListener('hashchange', exec_hash);
 window.addEventListener('beforeprint', ()=>{save_scroll('html')});
 window.addEventListener('afterprint', ()=>{restore_scroll('html')});
