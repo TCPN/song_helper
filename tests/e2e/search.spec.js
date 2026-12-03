@@ -33,6 +33,24 @@ test.describe('搜尋', () => {
     await expect(app.page.locator('#song_search')).toBeFocused();
   });
 
+  // 從外部連結直接開歌時，搜尋框不取得焦點（手機才不會跳出鍵盤蓋住譜面）
+  for (const hash of ['#song_id=1', '#song_id=1&view=lyrics']) {
+    test(`用連結 ${hash} 打開時，搜尋框不自動取得焦點`, async ({ app }) => {
+      await app.goto(hash);
+      await expect(app.currentSongId()).toHaveText('1');
+      await expect(app.page.locator('#song_search')).not.toBeFocused();
+      expect(await app.page.evaluate(() => document.activeElement === document.body)).toBe(true);
+    });
+  }
+
+  test('用連結開歌後關掉譜面回到列表，搜尋框也不會自動取得焦點（和打開時才給焦點一致）', async ({ app }) => {
+    await app.goto('#song_id=1');
+    await expect(app.currentSongId()).toHaveText('1');
+    await app.page.locator('#close_score_button').click();
+    await expect(app.popup()).not.toHaveClass(/open/);
+    await expect(app.page.locator('#song_search')).not.toBeFocused();
+  });
+
   test('搜尋後仍可點開譜面', async ({ app }) => {
     await app.goto();
     await app.page.locator('#song_search').fill('歌二');
