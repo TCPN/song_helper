@@ -40,8 +40,10 @@ const test = base.test.extend({
   sheetUnreachable: [false, { option: true }],
   // 預設任何未捕捉的頁面錯誤都會讓測試失敗；已知問題的測試可設為 true 後自行檢查 app.errors
   allowPageErrors: [false, { option: true }],
+  // 預設當成已看過歌曲改編號的通知（不然通知視窗會擋住其他測試的操作）；測試通知本身時設為 false
+  renumberNoticeSeen: [true, { option: true }],
 
-  app: async ({ page, songs, queryError, snapshot, snapshotDelay, sheetUnreachable, allowPageErrors }, use) => {
+  app: async ({ page, songs, queryError, snapshot, snapshotDelay, sheetUnreachable, allowPageErrors, renumberNoticeSeen }, use) => {
     const errors = [];
     const dialogs = [];
     const blocked = [];
@@ -78,6 +80,9 @@ const test = base.test.extend({
       blocked.push(url.href);
       return route.abort();
     });
+
+    if (renumberNoticeSeen)
+      await page.addInitScript(() => localStorage.setItem('renumber_notice_seen', '1'));
 
     await page.addInitScript(() => {
       window.__printCalls__ = 0;
