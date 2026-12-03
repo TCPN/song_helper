@@ -38,6 +38,13 @@ export function key_display_name(key){
   }
 }
 
+// abcjs tune 物件的 lines 裡第一個譜行的調號。第二行起的 T:（副標題）會變成沒有 staff 的行排在前面，
+// 所以不能直接讀 lines[0]；找不到時傳回 undefined
+export function first_staff_key(lines){
+  var line = (lines || []).find((l) => l && l.staff && l.staff[0] && l.staff[0].key);
+  return line && line.staff[0].key;
+}
+
 // 渲染用：在第一個 K: 行前面加上 %%stretchlast。abcjs 用 oneSvgPerLine 時每行都當成「最後一行」，
 // 不到排版寬度 66% 的行就不拉滿；加了之後每行都拉滿。沒有 K: 行時原樣傳回
 export function with_stretchlast(abc){

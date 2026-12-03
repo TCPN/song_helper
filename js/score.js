@@ -1,6 +1,6 @@
 // 譜面彈窗：用 abcjs 渲染譜面、移調、換歌、關閉
 import { state } from './state.js';
-import { key_display_name, with_stretchlast } from './abc.js';
+import { key_display_name, with_stretchlast, first_staff_key } from './abc.js';
 import { update_hash } from './route.js';
 import { save_scroll, restore_scroll, toggleClass, click_on_enter, setup_dropdown } from './dom.js';
 import { score_line_widths, fix_score_line_widths, fix_score_line_heights, fix_part_marks, remove_duplicate_endings } from './score-layout.js';
@@ -92,7 +92,7 @@ function draw_score(song, transpose){
 
   if(params.oneSvgPerLine) {
     try{
-      var tone_signature = tuneObjectArray[0].lines[0].staff[0].key;
+      var tone_signature = first_staff_key(tuneObjectArray[0].lines);
     }catch(e){}
   }
   else {

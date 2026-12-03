@@ -72,6 +72,22 @@ test('譜面左右沒有上一首／下一首按鈕', async ({ app }) => {
   await expect(app.page.locator('.change-song')).toHaveCount(0);
 });
 
+test.describe('有副標題（第二個 T:）的歌', () => {
+  const SUBTITLE = {
+    id: 1, name: '副標題測試', tone: 'F', timesig: '4/4', melody: '',
+    abc: 'X:1\nT:副標題測試\nT:Subtitle Test\nM:4/4\nL:1/4\nK:F\nFGAB|c4|]\n',
+  };
+  test.use({ songs: [[SUBTITLE], { option: true }] });
+
+  test('調性與標題照樣顯示調號（abcjs 把副標題放在第一行，不能讀第一行的調號）', async ({ app }) => {
+    await app.goto('#song_id=1');
+    await expect(app.currentTone()).toHaveText('F');
+    await expect(app.page).toHaveTitle('副標題測試 (F)');
+    await app.goto('#song_id=1&transpose=2');
+    await expect(app.currentTone()).toHaveText('G');
+  });
+});
+
 test.describe('工具列（夠寬時）', () => {
   test('「列印」「播放」「編輯」直接在工具列上，不顯示 ⋮', async ({ app }) => {
     await app.goto('#song_id=1');

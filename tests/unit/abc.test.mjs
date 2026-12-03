@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { score_kind, tempo_text, key_display_name, with_stretchlast } from '../../js/abc.js';
+import { score_kind, tempo_text, key_display_name, with_stretchlast, first_staff_key } from '../../js/abc.js';
 
 const HEAD = 'X:1\nT:t\nM:4/4\nL:1/4\nK:C\n';
 
@@ -68,4 +68,12 @@ test('with_stretchlast：在第一個 K: 行前面加 %%stretchlast，沒有 K: 
   assert.equal(with_stretchlast('X:1\nCDEF|'), 'X:1\nCDEF|');
   assert.equal(with_stretchlast(''), '');
   assert.equal(with_stretchlast(undefined), undefined);
+});
+
+test('first_staff_key：跳過沒有 staff 的行（副標題）', () => {
+  const key = { root: 'F', acc: '', mode: '' };
+  assert.equal(first_staff_key([{ subtitle: { text: 'Sub' } }, { staff: [{ key }] }]), key);
+  assert.equal(first_staff_key([{ staff: [{ key }] }]), key);
+  assert.equal(first_staff_key([]), undefined);
+  assert.equal(first_staff_key(undefined), undefined);
 });
