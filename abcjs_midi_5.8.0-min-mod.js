@@ -5,7 +5,8 @@
  *   開頭的註解「song_helper: 說明」和結尾的「song_helper end」框起來，搜尋 song_helper 就能找到全部：
  *   - 譜面：排版寬度大於 740 時放寬音符間距上限；oneSvgPerLine 時跨行的連結線、圓滑線、反覆框接到下一行（#63）；
  *     行首的 [P:] 放在該行開頭（#71）；聲部的 stem=solo
- *   - MIDI 伴奏：斜線和弦低音的升降號、低音音名表、m9 和弦、第二個低音改用根音
+ *   - MIDI 伴奏：斜線和弦低音的升降號、低音音名表、m9 和弦、第二個低音改用根音、
+ *     小節中間才換和弦時前面的拍子延續原本的和弦、第一個和弦在小節中間時伴奏不錯開
  *   原版：https://raw.githubusercontent.com/paulrosen/abcjs/v5.8.0/bin/abcjs_midi_5.8.0-min.js
  *   因為排版不同，要和原版比對時，先把兩份檔案都拆成 JS token（例如用 acorn 的 tokenizer）再 diff，
  *   這樣註解和空白不會算進去；差異應該都落在 song_helper 註解框起來的範圍裡。 */
@@ -5641,6 +5642,9 @@
             num: 4,
             den: 4
         }, x = 0, A = 128, S = !1, T = 64, C = 64, M = 64, _ = .25, N = {}, E = 1 / 128;
+        /* song_helper: MIDI 伴奏：小節開始時正在彈的和弦（上一小節最後的和弦）。小節中間才換和弦時，前面的拍子延續這個和弦 */
+        var shBarChord;
+        /* song_helper end */
         function I(e) {
             switch (e.den) {
             case 2:
@@ -5676,7 +5680,8 @@
             M = C = T = 64,
             _ = .25,
             y = [],
-            N = {};
+            N = {},
+            /* song_helper: 同上，每次產生 MIDI 時重設 */ shBarChord = void 0 /* song_helper end */;
             for (var A = 0; A < i.length; A++) {
                 n = 0,
                 d = -1;
@@ -5707,7 +5712,7 @@
                         break;
                     case "bar":
                         0 < f.length && 0 === A && (G(),
-                        g = []),
+                        g = [] /* song_helper: 記下這一小節結束時的和弦，給下一小節開頭用 */, shBarChord = v /* song_helper end */),
                         e = [],
                         (b = 0) === A && X(i.length + 1);
                         break;
@@ -5834,6 +5839,9 @@
                             instrument: x
                         });
                         var y = P();
+                        /* song_helper: 伴奏聲部從這一小節的開頭開始（原本從這個音開始，但 G() 會從小節開頭寫整個小節，第一個和弦在小節中間時伴奏會整首往後錯開） */
+                        y -= b * w;
+                        /* song_helper end */
                         0 < y && f.push({
                             cmd: "move",
                             duration: y * w
@@ -6197,10 +6205,14 @@
                 beat: 0,
                 chord: v
             }),
-            0 !== g[0].beat && v && g.unshift({
+            /* song_helper: 小節中間才換和弦時，前面的拍子延續小節開始時的和弦（原本用 v，也就是這一小節最後的和弦，會在第一拍就彈新和弦）；還沒有和弦就不彈 */
+            0 !== g[0].beat && g.unshift({
                 beat: 0,
-                chord: v
+                chord: shBarChord || {
+                    chick: []
+                }
             }),
+            /* song_helper end */
             1 !== g.length) {
                 for (var c = {}, l = 0; l < g.length; l++) {
                     var h = g[l];
